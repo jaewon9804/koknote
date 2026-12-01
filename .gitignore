@@ -1,0 +1,18 @@
+.env
+*.m4a
+*.qta
+*.mp3
+*.wav
+samples/
+.venv/
+__pycache__/
+.DS_Store
+# 평가 자료에는 강의 전사문과 직접 쓴 질문이 있어 저장소에 넣지 않는다.
+eval/
+
+# 업로드한 파일과 빌드 결과
+data/
+backend/build/
+backend/.gradle/
+web/node_modules/
+web/dist/

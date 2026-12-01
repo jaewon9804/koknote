@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:koknote;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+koknote:
+  storage-dir: build/test-uploads
+  daily-recording-limit: 3
+  worker-enabled: false

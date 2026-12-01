@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: koknote
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3307/koknote}
+    username: ${DB_USER:koknote}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  ai:
+    mcp:
+      server:
+        protocol: STREAMABLE
+        name: koknote
+        version: 0.1.0
+
+server:
+  port: 8080
+
+koknote:
+  ai-url: ${AI_URL:http://localhost:8000}
+  storage-dir: ${STORAGE_DIR:./data/uploads}
+  public-url: ${PUBLIC_URL:http://localhost:8080}
+  # 파일을 직접 못 보내는 AI 가 사용자에게 알려 줄 업로드 화면의 주소.
+  web-url: ${WEB_URL:http://localhost:5173}
+  upload-ttl: 15m
+  daily-recording-limit: 10
+  allowed-origins: http://localhost:5173,http://localhost:8080
+  worker-enabled: true

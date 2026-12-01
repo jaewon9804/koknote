@@ -1,0 +1,53 @@
+# 이 컴퓨터에서만 쓰는 개발 구성. Spring 만 127.0.0.1:8080 으로 연다.
+# DB 비밀번호는 로컬 시험용 값이고 DB 는 밖으로 열지 않는다. 배포할 때는 바꿔야 한다.
+name: koknote
+
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: koknote
+      MYSQL_USER: koknote
+      MYSQL_PASSWORD: koknote-local
+      MYSQL_ROOT_PASSWORD: koknote-local-root
+    command: --performance-schema=OFF --innodb-buffer-pool-size=128M --character-set-server=utf8mb4
+    volumes:
+      - koknote-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ukoknote", "-pkoknote-local"]
+      interval: 5s
+      retries: 30
+
+  ai:
+    build: ./ai
+    image: koknote-ai
+    env_file: .env
+    volumes:
+      # 검색 색인. 지워도 Spring 의 원본으로 다시 만들 수 있다.
+      - ./data/index:/data
+
+  backend:
+    # 먼저 backend/build.sh 로 jar 를 만든다.
+    image: eclipse-temurin:21-jdk
+    command: ["java", "-Xmx384m", "-jar", "/app/koknote.jar"]
+    # DB 가 다시 뜨는 중에 접속하면 실패하므로 다시 시도한다.
+    restart: on-failure:5
+    environment:
+      DB_URL: jdbc:mysql://db:3306/koknote
+      DB_USER: koknote
+      DB_PASSWORD: koknote-local
+      AI_URL: http://ai:8000
+      STORAGE_DIR: /data/uploads
+    volumes:
+      - ./backend/build/libs/koknote.jar:/app/koknote.jar:ro
+      - ./data:/data
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      ai:
+        condition: service_started
+
+volumes:
+  koknote-db:
