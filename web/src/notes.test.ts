@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { clock, length, noteTitle, parseAutoNote, plain, segmentAt, silentGaps, weeksLabel } from './notes.ts'
+import { clock, length, noteTitle, parseAutoNote, plain, referenceMaterials, segmentAt, silentGaps, weeksLabel } from './notes.ts'
 
 test('자동 정리 노트를 시험 언급과 주제로 나누고 주제는 시간순으로 둔다', () => {
   const note = parseAutoNote(`## 시험·평가 관련 말 (녹음 그대로)
@@ -65,4 +65,18 @@ test('표기', () => {
 test('미리보기에서 그림 자리 표시와 마크다운 기호를 뺀다', () => {
   assert.equal(plain('6장. 스택\n![image](/image/placeholder)\n- START'), '6장. 스택 START')
   assert.equal(plain('## 제목\n![image](/image/plac'), '제목')
+})
+
+test('녹음이 참고하는 자료는 그 주차와 과목 공통이며, 실패했거나 안 온 파일은 뺀다', () => {
+  const file = (name: string, kind: 'RECORDING' | 'MATERIAL', status: 'DONE' | 'FAILED' | 'PROCESSING' | 'WAITING_UPLOAD') =>
+    ({ id: 0, name, kind, status, message: null, createdAt: '', durationMs: null, preview: null })
+  const folders = [
+    { folderId: 1, week: 0, files: [file('교재.pdf', 'MATERIAL', 'DONE')] },
+    { folderId: 2, week: 6, files: [file('6장.pdf', 'MATERIAL', 'PROCESSING'), file('실패.pdf', 'MATERIAL', 'FAILED'),
+      file('대기.pdf', 'MATERIAL', 'WAITING_UPLOAD'), file('수업.mp3', 'RECORDING', 'DONE')] },
+    { folderId: 3, week: 7, files: [file('7장.pdf', 'MATERIAL', 'DONE')] },
+  ]
+  assert.deepEqual(referenceMaterials(folders, 2), [{ name: '6장.pdf', week: 6 }, { name: '교재.pdf', week: 0 }])
+  assert.deepEqual(referenceMaterials(folders, 1), [{ name: '교재.pdf', week: 0 }])
+  assert.deepEqual(referenceMaterials(folders, 99), [])
 })

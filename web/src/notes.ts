@@ -1,3 +1,5 @@
+import type { FolderView } from './types'
+
 // 화면 계산 중 서버 값의 모양에 기대는 것들. 테스트는 notes.test.ts.
 
 const AUTO_SUFFIX = / 자동 정리$/
@@ -119,4 +121,19 @@ export function plain(markdown: string): string {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 120)
+}
+
+/**
+ * 이 폴더에 녹음을 올릴 때 용어를 참고하는 자료. 서버(ProcessingService)는 이 폴더의 자료를 먼저 쓰고
+ * 남는 자리를 과목 공통(0주차) 자료로 채운다. 파일이 아직 안 온 것과 처리에 실패한 것은 빠진다.
+ */
+export function referenceMaterials(folders: FolderView[], folderId: number): { name: string; week: number }[] {
+  const target = folders.find((f) => f.folderId === folderId)
+  if (!target) return []
+  const common = target.week === 0 ? [] : folders.filter((f) => f.week === 0)
+  return [target, ...common].flatMap((folder) =>
+    folder.files
+      .filter((f) => f.kind === 'MATERIAL' && ['UPLOADED', 'PROCESSING', 'DONE'].includes(f.status))
+      .map((f) => ({ name: f.name, week: folder.week })),
+  )
 }

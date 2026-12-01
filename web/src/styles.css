@@ -158,7 +158,16 @@ details .source { margin-bottom: 16px; }
 .chosen { list-style: none; padding: 0; }
 .chosen li { display: flex; gap: 10px; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 6px 0; }
 .chosen span { overflow-wrap: anywhere; min-width: 0; }
-.chosen b { text-align: right; font-size: 14px; }
+.chosen b { text-align: right; font-size: 14px; margin-left: auto; }
+.chosen li { align-items: center; }
+.chosen button { border: 0; padding: 6px; min-height: 36px; display: inline-flex; flex: none; }
+.refs { background: var(--hover); border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-top: 12px; }
+.refs.none { background: var(--warn-bg); color: var(--warn); }
+.refs ul { list-style: none; padding: 0; margin: 6px 0; }
+.refs li { display: flex; gap: 10px; justify-content: space-between; padding: 2px 0; }
+.refs li span { overflow-wrap: anywhere; min-width: 0; }
+.refs em { font-style: normal; color: var(--sub); flex: none; }
+.refs p { margin: 6px 0; }
 .check { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; margin-bottom: 6px; }
 .check input { width: 20px; height: 20px; margin-top: 3px; flex: none; }
 .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 25; background: #141414; color: #fff; border-radius: 10px; padding: 10px 16px; font-size: 14px; width: max-content; max-width: calc(100% - 32px); }
