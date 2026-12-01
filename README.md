@@ -14,6 +14,8 @@ MCP 클라이언트 ─┘                 └─ MySQL                         
 
 `.env` 에 `UPSTAGE_API_KEY`, `CLOVA_SPEECH_INVOKE_URL`, `CLOVA_SPEECH_SECRET` 이 필요하다.
 
+아래 명령은 macOS·Linux 용이다. Windows 는 [Windows에서 실행](#windows에서-실행)을 따른다.
+
 ```bash
 backend/build.sh
 ```
@@ -34,6 +36,43 @@ npm --prefix web install
 ```bash
 npm --prefix web run dev
 ```
+
+## Windows에서 실행
+
+PowerShell 에서 실행한다. `backend/build.sh` 대신 아래 첫 번째 명령을 쓴다(Git Bash 는 경로가 바뀌어 실패할 수 있다). 이 방법은 Windows 에서 직접 시험하지는 못했고, 같은 빌드 명령을 macOS 에서 확인했다.
+
+1. Docker Desktop 을 설치해 켜 두고, Node.js 22.18 이상을 설치한다.
+2. 압축 파일 세 개를 같은 폴더(예: `C:\koknote`)에 푼다. 겹치는 파일은 덮어쓴다. 그 폴더에 `.env`, `docker-compose.yml`, `backend`, `web`, `ai` 가 있으면 된다.
+3. 첫 번째 PowerShell 창에서 백엔드를 빌드한다. 처음에는 내려받느라 몇 분 걸릴 수 있다.
+
+```powershell
+cd C:\koknote
+docker run --rm -u root -v "${PWD}/backend:/work" -v koknote-gradle:/gradle-home -e GRADLE_USER_HOME=/gradle-home -w /work gradle:8.14.4-jdk21 gradle --no-daemon build
+```
+
+4. `BUILD SUCCESSFUL` 이 나오면 같은 창에서 서버를 켠다.
+
+```powershell
+docker compose up --build
+```
+
+5. 두 번째 PowerShell 창에서 웹 화면을 켠다.
+
+```powershell
+cd C:\koknote
+npm --prefix web install
+npm --prefix web run dev
+```
+
+6. 브라우저에서 http://localhost:5173 을 연다. 처음에는 데이터가 없으니 과목 폴더를 만들고 파일을 올린다.
+
+| 증상 | 해결 |
+|---|---|
+| 스크립트를 실행할 수 없다는 오류 | `npm` 대신 `npm.cmd` 를 쓴다 |
+| Docker 에 연결할 수 없다는 오류 | Docker Desktop 이 켜져 있는지 확인한다 |
+| `port is already allocated` | 8080 이나 5173 을 쓰는 프로그램을 끈다 |
+
+끝낼 때는 각 창에서 `Ctrl+C` 를 누른 뒤 `docker compose down` 을 실행한다.
 
 ## 웹 화면 (`web/`)
 
